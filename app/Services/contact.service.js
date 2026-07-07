@@ -13,10 +13,14 @@ class ContactService {
       address: payload.address,
       phone: payload.phone,
       favorite: payload.favorite,
+
+      // Bổ sung
+      like: payload.like,
+      hobbies: payload.hobbies,
     };
 
     Object.keys(contact).forEach(
-      (key) => contact[key] === undefined && delete contact[key],
+      (key) => contact[key] === undefined && delete contact[key]
     );
 
     return contact;
@@ -32,12 +36,13 @@ class ContactService {
         $set: {
           ...contact,
           favorite: contact.favorite === true,
+          like: contact.like === true,
         },
       },
       {
         returnDocument: "after",
         upsert: true,
-      },
+      }
     );
 
     return result;
@@ -52,7 +57,10 @@ class ContactService {
   // Tìm contact theo tên
   async findByName(name) {
     return await this.find({
-      name: { $regex: new RegExp(name), $options: "i" },
+      name: {
+        $regex: new RegExp(name),
+        $options: "i",
+      },
     });
   }
 
@@ -63,23 +71,31 @@ class ContactService {
     });
   }
 
-  // Cập nhật contact theo ID
+  // Cập nhật contact
   async update(id, payload) {
     const filter = {
-        _id: ObjectId.isValid(id) ? new ObjectId(id) : null,
+      _id: ObjectId.isValid(id) ? new ObjectId(id) : null,
     };
 
     const update = this.extractContactData(payload);
 
     const result = await this.Contact.findOneAndUpdate(
-        filter,
-        { $set: update },
-        { returnDocument: "after" }
+      filter,
+      {
+        $set: {
+          ...update,
+          like: update.like === true,
+        },
+      },
+      {
+        returnDocument: "after",
+      }
     );
 
     return result;
-}
-  //Xóa
+  }
+
+  // Xóa 1 contact
   async delete(id) {
     const result = await this.Contact.findOneAndDelete({
       _id: ObjectId.isValid(id) ? new ObjectId(id) : null,
@@ -87,13 +103,18 @@ class ContactService {
 
     return result;
   }
+
+  // Xóa tất cả
   async deleteAll() {
     const result = await this.Contact.deleteMany({});
     return result.deletedCount;
   }
-  // Tìm kiếm theo sở thích
+
+  // Danh sách liên hệ yêu thích
   async findFavorite() {
-    return await this.find({ favorite: true });
+    return await this.find({
+      favorite: true,
+    });
   }
 }
 

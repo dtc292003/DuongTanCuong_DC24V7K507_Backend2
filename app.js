@@ -2,14 +2,21 @@ const express = require("express");
 const cors = require("cors");
 
 const ApiError = require("./app/api-error");
+
+// Routes
 const contactsRouter = require("./app/routes/contact.route");
+const authRouter = require("./app/routes/auth.route");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
+// Contact API
 app.use("/api/contacts", contactsRouter);
+
+// Login API
+app.use("/api/auth", authRouter);
 
 app.get("/", (req, res) => {
     res.json({ message: "Welcome to contact book application." });
